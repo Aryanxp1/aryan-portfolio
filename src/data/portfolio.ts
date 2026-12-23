@@ -92,7 +92,7 @@ export const PROFILE = {
   mantra: 'Code like Senku, think like Aizen.',
   githubUrl: 'https://github.com/Aryanxp1',
   linkedinUrl: 'https://www.linkedin.com/in/aryan-vishwakarma-8973a3327/',
-  xUrl: 'https://x.com/Aryanbd0u',
+  xUrl: 'https://x.com/Aryanxp1',
   leetcodeUrl: 'https://leetcode.com/u/aizen_xp/',
   dsaUrl: 'https://github.com/Aryanxp1/DSA-Solutions',
   cfUrl: 'https://github.com/Aryanxp1/Codeforces-Solution',

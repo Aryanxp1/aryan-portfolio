@@ -86,6 +86,13 @@ export function CommandPalette() {
         hint: 'External',
         action: () => window.open(PROFILE.githubUrl, '_blank', 'noreferrer'),
       },
+      {
+        id: 'act-x',
+        group: 'Actions',
+        label: 'Open X Profile (Aryanxp1)',
+        hint: 'External',
+        action: () => window.open(PROFILE.xUrl, '_blank', 'noreferrer'),
+      },
     ];
 
     const all = [...projectItems, ...navItems, ...actionItems];
