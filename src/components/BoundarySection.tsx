@@ -31,6 +31,7 @@ const STAGES = [
 export function BoundarySection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stageIdx, setStageIdx] = useState(0);
+  const [pulsed, setPulsed] = useState(false);
   const stageRef = useRef(0);
   const shockRef = useRef({ active: false, start: 0, x: 0, y: 0 });
 
@@ -286,8 +287,8 @@ export function BoundarySection() {
         ctx.stroke();
 
         const tw = ctx.measureText(c.text).width + 16;
-        const bx = Math.max(8, Math.min(width - tw - 8, c.dx < 0 ? ex - tw : ex));
-        const by = Math.max(8, Math.min(height - 28, ey - 12));
+        const bx = Math.max(10, Math.min(width - tw - 10, c.dx < 0 ? ex - tw : ex));
+        const by = Math.max(10, Math.min(height - 32, ey - 12));
 
         ctx.fillStyle = 'rgba(255,255,255,0.96)';
         ctx.strokeStyle = c.fault ? 'rgba(229,72,77,0.38)' : 'rgba(51,71,111,0.28)';
@@ -303,6 +304,7 @@ export function BoundarySection() {
 
     const onClick = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
+      setPulsed(true);
       shockRef.current = {
         active: true,
         start: performance.now(),
@@ -386,7 +388,11 @@ export function BoundarySection() {
             className="block h-full w-full cursor-pointer"
             aria-label="Interactive isometric dot-voxel failure boundary visualization"
           />
-          <span className="pointer-events-none absolute right-3 bottom-3 bg-white/90 px-2 py-1 font-mono-tech text-[10px] text-[#5e646b] border border-[#e7ebf0]">
+          <span
+            className={`pointer-events-none absolute right-3 bottom-3 border border-[#e7ebf0] bg-white/90 px-2 py-1 font-mono-tech text-[10px] text-[#5e646b] transition-opacity duration-500 ${
+              pulsed ? 'opacity-35' : 'opacity-100'
+            }`}
+          >
             Click anywhere to trigger voxel pulse
           </span>
         </div>
