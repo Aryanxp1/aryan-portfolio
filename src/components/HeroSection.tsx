@@ -34,7 +34,36 @@ interface HeroDot {
   oy: number;
   vx: number;
   vy: number;
+  ix: number;
+  iy: number;
+  ia0: number;
 }
+
+interface ClickPing {
+  x: number;
+  y: number;
+  t: number;
+  log: string;
+}
+
+interface TrailPixel {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  dec: number;
+  s: number;
+}
+
+const PING_LOGS = [
+  'catizen.verify() → sha256 ok',
+  'bifrost.failover → 118ms p95',
+  'chimedrop.encode → 299 LOC',
+  'edgemed.sqlcipher → 77/77 ok',
+  'vayusutra.cpi24 → −41% noise',
+  'impact-trace → 0 runtime deps',
+];
 
 const PIN_CALLOUTS = [
   { label: 'AI AGENTS · CATIZEN', slug: 'catizen', rx: 0.72, ry: 0.14, lx: 0.63, ly: 0.37 },
@@ -45,7 +74,10 @@ const PIN_CALLOUTS = [
 const CATEGORIES = ['All', 'AI & Reliability', 'Low-Level Cores', 'Econometrics & Data'] as const;
 
 export function HeroSection() {
+  const heroStageRef = useRef<HTMLDivElement>(null);
+  const trailCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const deckFrameRef = useRef<HTMLDivElement>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [deckSlug, setDeckSlug] = useState<string>('catizen');
   const [deckFilter, setDeckFilter] = useState<string>('');
@@ -86,7 +118,7 @@ export function HeroSection() {
     window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
-  // Interactive Hero Pixel-Dot Matrix Sculpture
+  // Interactive Hero Pixel-Dot Matrix Sculpture (Swirl-in assembly + Click-to-ping shockwaves)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -96,9 +128,12 @@ export function HeroSection() {
     let height = 0;
     let dpr = 1;
     let dots: HeroDot[] = [];
+    let pings: ClickPing[] = [];
+    let pingCounter = 0;
     let pointer = { x: -999, y: -999, active: false };
     let visible = true;
     let raf = 0;
+    const t0 = performance.now();
 
     const buildDots = () => {
       const rect = canvas.getBoundingClientRect();
@@ -154,16 +189,23 @@ export function HeroSection() {
 
           if (tone <= 0.1) continue;
 
+          const phase = (r * 0.31 + c * 0.27) % (Math.PI * 2);
+          const ang = Math.sin(px * 0.011) * 2.2 + Math.cos(py * 0.013) * 2.2 + 1.2;
+          const scatter = cell * (8 + 16 * ((phase / 6.28 + Math.sin(px * 0.03 + py * 0.02) * 0.5 + 0.5) % 1));
+
           built.push({
             x: px,
             y: py,
             size: tone > 0.8 ? cell * 0.62 : tone > 0.5 ? cell * 0.54 : cell * 0.42,
             tone,
-            phase: (r * 0.31 + c * 0.27) % (Math.PI * 2),
+            phase,
             ox: 0,
             oy: 0,
             vx: 0,
             vy: 0,
+            ix: Math.cos(ang) * scatter,
+            iy: Math.sin(ang) * scatter,
+            ia0: 80 + ((px / width) * 0.6 + (py / height) * 0.25) * 650,
           });
         }
       }
@@ -178,9 +220,10 @@ export function HeroSection() {
 
       const t = time * 0.001;
       const scanBandY = ((t * 54) % (height + 160)) - 80;
+      pings = pings.filter((pg) => time - pg.t < 1800);
 
-      // Connector lines for callout pins
-      PIN_CALLOUTS.forEach((pin) => {
+      // Connector lines + expanding radar square pulses at anchor nodes
+      PIN_CALLOUTS.forEach((pin, idx) => {
         const x1 = pin.rx * width;
         const y1 = pin.ry * height;
         const x2 = pin.lx * width;
@@ -193,18 +236,38 @@ export function HeroSection() {
         ctx.lineTo(x2, y2);
         ctx.stroke();
 
+        if (!reduce) {
+          const ringP = ((time + idx * 900) % 2800) / 2800;
+          const rSize = 4 + ringP * 14;
+          ctx.strokeStyle = `rgba(159, 176, 207, ${((1 - ringP) * 0.5).toFixed(3)})`;
+          ctx.strokeRect(x2 - rSize, y2 - rSize, rSize * 2, rSize * 2);
+        }
+
         ctx.fillStyle = '#9fb0cf';
         ctx.fillRect(x2 - 2.5, y2 - 2.5, 5, 5);
       });
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
+        let introEase = 1;
+        let sx = d.x;
+        let sy = d.y;
+
         if (!reduce) {
+          const m = Math.max(0, Math.min(1, (time - t0 - d.ia0) / 980));
+          introEase = m >= 1 ? 1 : 1 - Math.pow(2, -10 * m);
+          if (introEase < 1) {
+            const swirl = Math.sin(Math.PI * introEase) * 26;
+            const len = Math.hypot(d.ix, d.iy) || 1;
+            sx += d.ix * (1 - introEase) - (d.iy / len) * swirl;
+            sy += d.iy * (1 - introEase) + (d.ix / len) * swirl;
+          }
+
           let fx = -d.ox * 0.09;
           let fy = -d.oy * 0.09;
           if (pointer.active) {
-            const dx = d.x + d.ox - pointer.x;
-            const dy = d.y + d.oy - pointer.y;
+            const dx = sx + d.ox - pointer.x;
+            const dy = sy + d.oy - pointer.y;
             const dist = Math.hypot(dx, dy) || 1;
             if (dist < 115) {
               const force = (1 - dist / 115) ** 1.7 * 4.8;
@@ -218,18 +281,39 @@ export function HeroSection() {
           d.oy += d.vy;
         }
 
-        const px = d.x + d.ox;
-        const py = d.y + d.oy;
+        let px = sx + d.ox;
+        let py = sy + d.oy;
+        let pingFlash = 0;
+
+        for (let k = 0; k < pings.length; k++) {
+          const pg = pings[k];
+          const age = (time - pg.t) / 1000;
+          const ringR = age * 460;
+          const dist = Math.hypot(px - pg.x, py - pg.y) || 1;
+          const hit = Math.max(0, 1 - Math.abs(dist - ringR) / 28) * (1 - age / 1.8);
+          if (hit > 0) {
+            pingFlash = Math.max(pingFlash, hit);
+            px += ((px - pg.x) / dist) * hit * 9;
+            py += ((py - pg.y) / dist) * hit * 9;
+          }
+        }
+
         const wave = reduce ? 0 : Math.sin(t * 1.9 + d.phase) * 0.14;
         const bandBoost = Math.max(0, 1 - Math.abs(py - scanBandY) / 52) * 0.35;
         const ptrBoost = pointer.active
           ? Math.max(0, 1 - Math.hypot(px - pointer.x, py - pointer.y) / 130) * 0.55
           : 0;
 
-        const alpha = Math.min(1, Math.max(0.14, d.tone * 0.86 + wave + bandBoost + ptrBoost));
-        const sz = d.size + ptrBoost * 1.8;
+        const alpha = Math.min(
+          1,
+          Math.max(0.14, d.tone * 0.86 + wave + bandBoost + ptrBoost + pingFlash * 0.5) *
+            (0.25 + 0.75 * introEase)
+        );
+        const sz = d.size + ptrBoost * 1.8 + pingFlash * 2.1;
 
-        if (ptrBoost > 0.25) {
+        if (pingFlash > 0.36) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        } else if (ptrBoost > 0.25) {
           ctx.fillStyle = `rgba(212, 255, 62, ${alpha.toFixed(2)})`;
         } else if (d.tone > 0.82) {
           ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
@@ -241,6 +325,29 @@ export function HeroSection() {
         ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
       }
 
+      // Draw rising click-ping telemetry chips
+      if (pings.length > 0) {
+        ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textBaseline = 'middle';
+        pings.forEach((pg) => {
+          const p = Math.min(1, (time - pg.t) / 1800);
+          const a = Math.max(0, 1 - p);
+          const tw = ctx.measureText(pg.log).width + 18;
+          const bx = Math.max(8, Math.min(width - tw - 8, pg.x + 12));
+          const by = Math.max(12, pg.y - 26 - p * 44);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(10, 11, 14, 0.92)';
+          ctx.fillRect(bx, by, tw, 24);
+          ctx.strokeStyle = 'rgba(159, 176, 207, 0.45)';
+          ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, 23);
+          ctx.fillStyle = '#d4ff3e';
+          ctx.fillRect(bx + 7, by + 9.5, 4, 4);
+          ctx.fillStyle = '#e6edf8';
+          ctx.fillText(pg.log, bx + 16, by + 12.5);
+        });
+        ctx.globalAlpha = 1;
+      }
+
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     };
 
@@ -250,6 +357,16 @@ export function HeroSection() {
     };
     const onLeave = () => {
       pointer.active = false;
+    };
+    const onClick = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pings.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        t: performance.now(),
+        log: PING_LOGS[pingCounter++ % PING_LOGS.length],
+      });
+      if (reduce) draw(performance.now());
     };
 
     buildDots();
@@ -276,6 +393,7 @@ export function HeroSection() {
 
     canvas.addEventListener('pointermove', onMove, { passive: true });
     canvas.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('click', onClick);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
@@ -283,6 +401,114 @@ export function HeroSection() {
       io.disconnect();
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('click', onClick);
+    };
+  }, []);
+
+  // Agentrail-style 8px-snapped pointer pixel-trail background canvas
+  useEffect(() => {
+    const stage = heroStageRef.current;
+    const canvas = trailCanvasRef.current;
+    if (!stage || !canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let lastPt: { x: number; y: number } | null = null;
+    let trail: TrailPixel[] = [];
+    let raf = 0;
+    let visible = true;
+
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      w = Math.max(200, Math.round(rect.width));
+      h = Math.max(200, Math.round(rect.height));
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    };
+
+    const draw = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      trail = trail.filter((p) => (p.life -= p.dec) > 0);
+      for (let i = 0; i < trail.length; i++) {
+        const p = trail[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.93;
+        p.vy *= 0.93;
+        const sz = Math.max(1.5, 5.6 * p.s * (0.35 + 0.65 * p.life));
+        const gx = Math.round(p.x / 8) * 8;
+        const gy = Math.round(p.y / 8) * 8;
+        ctx.globalAlpha = Math.min(1, p.life * 1.2) * 0.62;
+        ctx.fillStyle =
+          p.life > 0.78 ? '#FFFFFF' : p.life > 0.5 ? '#C9D5EA' : p.life > 0.25 ? '#9FB0CF' : '#4A5F8C';
+        ctx.fillRect(gx - sz * 0.5, gy - sz * 0.5, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+
+      if (visible && trail.length > 0) {
+        raf = requestAnimationFrame(draw);
+      } else {
+        raf = 0;
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = stage.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (lastPt) {
+        const dx = x - lastPt.x;
+        const dy = y - lastPt.y;
+        const dist = Math.hypot(dx, dy);
+        const count = Math.min(8, Math.floor(dist / 9));
+        for (let i = 0; i < count; i++) {
+          const u = count > 0 ? i / count : 0;
+          const sp = 0.4 + Math.random() * 1.1;
+          trail.push({
+            x: lastPt.x + dx * u + (Math.random() - 0.5) * 14,
+            y: lastPt.y + dy * u + (Math.random() - 0.5) * 14,
+            vx: (dx / (dist || 1)) * sp + (Math.random() - 0.5) * 0.6,
+            vy: (dy / (dist || 1)) * sp + (Math.random() - 0.5) * 0.6,
+            life: 1,
+            dec: 0.018 + Math.random() * 0.022,
+            s: 0.55 + Math.random() * 0.45,
+          });
+        }
+        if (trail.length > 260) trail.splice(0, trail.length - 260);
+        if (!raf && visible) raf = requestAnimationFrame(draw);
+      }
+      lastPt = { x, y };
+    };
+
+    const onLeave = () => {
+      lastPt = null;
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+    });
+    io.observe(stage);
+
+    stage.addEventListener('pointermove', onMove, { passive: true });
+    stage.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      stage.removeEventListener('pointermove', onMove);
+      stage.removeEventListener('pointerleave', onLeave);
     };
   }, []);
 
@@ -299,7 +525,15 @@ export function HeroSection() {
       <HeroSideRails />
 
       {/* Hero Split Stage */}
-      <div className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 lg:px-16 xl:px-20 lg:pt-14 lg:pb-16">
+      <div
+        ref={heroStageRef}
+        className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 lg:px-16 xl:px-20 lg:pt-14 lg:pb-16"
+      >
+        <canvas
+          ref={trailCanvasRef}
+          className="pointer-events-none absolute inset-0 -z-10 block h-full w-full"
+          aria-hidden="true"
+        />
         <div className="mb-5 flex flex-wrap items-center gap-2 font-mono-tech text-[11px] tracking-[0.12em] text-[#9fb0cf] uppercase">
           <span className="h-1.5 w-1.5 bg-[#d4ff3e]" />
           <span>Open for 2027 SWE &amp; AI Systems Roles · {PROFILE.institution}</span>
@@ -419,8 +653,11 @@ export function HeroSection() {
             <canvas
               ref={canvasRef}
               className="block h-full w-full cursor-crosshair"
-              aria-label="Interactive pixel-dot architecture constellation"
+              aria-label="Interactive pixel-dot architecture constellation — click to send ping"
             />
+            <span className="pointer-events-none absolute right-2 bottom-1 font-mono-tech text-[9.5px] tracking-[0.06em] text-[#6d7686]">
+              click constellation to ping
+            </span>
             {PIN_CALLOUTS.map((pin) => (
               <button
                 key={pin.slug}
