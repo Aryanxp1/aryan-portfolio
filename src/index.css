@@ -283,7 +283,7 @@ body {
   0% { top: 0; opacity: 0; }
   8% { opacity: 1; }
   48% { opacity: 1; }
-  56%, 100% { top: 530px; opacity: 0; }
+  56%, 100% { top: calc(100% - 64px); opacity: 0; }
 }
 
 @keyframes nlHpkt {

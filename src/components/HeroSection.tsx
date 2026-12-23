@@ -582,19 +582,19 @@ export function HeroSection() {
       {/* Subtle architectural grid background */}
       <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-55" />
 
-      {/* Agentrail-inspired Telemetry Side Rails, Dual Tick Ruler, Crosshair & Packet Beams */}
-      <HeroSideRails />
+      {/* Hero Split Stage Wrapper — side rails frame strictly around the split stage */}
+      <div className="relative">
+        <HeroSideRails />
 
-      {/* Hero Split Stage */}
-      <div
-        ref={heroStageRef}
-        className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 lg:px-16 xl:px-20 lg:pt-14 lg:pb-16"
-      >
-        <canvas
-          ref={trailCanvasRef}
-          className="pointer-events-none absolute inset-0 -z-10 block h-full w-full"
-          aria-hidden="true"
-        />
+        <div
+          ref={heroStageRef}
+          className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-12 sm:px-8 lg:px-16 xl:px-20 lg:pt-14 lg:pb-12"
+        >
+          <canvas
+            ref={trailCanvasRef}
+            className="pointer-events-none absolute inset-0 -z-10 block h-full w-full"
+            aria-hidden="true"
+          />
         <div className="mb-5 flex flex-wrap items-center gap-2 font-mono-tech text-[11px] tracking-[0.12em] text-[#9fb0cf] uppercase">
           <span className="h-1.5 w-1.5 bg-[#d4ff3e]" />
           <span>Open for 2027 SWE &amp; AI Systems Roles · {PROFILE.institution}</span>
@@ -745,9 +745,12 @@ export function HeroSection() {
             })}
           </div>
         </div>
+        </div>
+      </div>
 
-        {/* Lower Hero — Interactive Projects Command Deck */}
-        <div id="projects" className="mt-16 scroll-mt-28 lg:mt-20">
+      {/* Lower Hero — Interactive Projects Command Deck */}
+      <div className="relative z-20 mx-auto max-w-[1440px] px-5 pt-12 pb-16 sm:px-8 lg:px-16 xl:px-20 lg:pt-16 lg:pb-20">
+        <div id="projects" className="scroll-mt-28">
           <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="font-tech text-[11px] font-semibold tracking-[0.14em] text-[#9fb0cf] uppercase">
