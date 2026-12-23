@@ -17,11 +17,15 @@ const NAV_LINKS = [
 export function Navbar() {
   const [snap, setSnap] = useState(uiStore.getState());
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeTarget, setActiveTarget] = useState<string>('');
 
   useEffect(() => uiStore.subscribe(() => setSnap(uiStore.getState())), []);
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-polarity]'));
+    const navTargets = NAV_LINKS.map((l) => document.getElementById(l.target)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
     if (!sections.length) return;
 
     let raf = 0;
@@ -33,9 +37,19 @@ export function Navbar() {
         if (rect.top <= probeY && rect.bottom > probeY) {
           const p = sec.dataset.polarity === 'light' ? 'light' : 'dark';
           uiStore.setHeaderTheme(p);
-          return;
+          break;
         }
       }
+
+      const activeProbe = Math.min(260, window.innerHeight * 0.34);
+      let current = '';
+      for (const el of navTargets) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= activeProbe && r.bottom > 100) {
+          current = el.id;
+        }
+      }
+      setActiveTarget((prev) => (prev === current ? prev : current));
     };
 
     const onScroll = () => {
@@ -45,10 +59,12 @@ export function Navbar() {
     updatePolarity();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    window.__lenis?.on('scroll', onScroll);
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.__lenis?.off('scroll', onScroll);
     };
   }, []);
 
@@ -94,18 +110,35 @@ export function Navbar() {
 
           {/* Center Nav */}
           <nav className="hidden items-center gap-6 md:flex lg:gap-7" aria-label="Primary navigation">
-            {NAV_LINKS.map((item) => (
-              <button
-                key={item.target}
-                type="button"
-                onClick={() => handleNav(item.target)}
-                className={`cursor-pointer font-display text-[13.5px] font-normal whitespace-nowrap transition-colors ${
-                  isLight ? 'text-[#4f5660] hover:text-[#0a1128]' : 'text-[#b4b4b4] hover:text-white'
-                }`}
-              >
-                <ScrambleText text={item.label} />
-              </button>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const active = activeTarget === item.target;
+              return (
+                <button
+                  key={item.target}
+                  type="button"
+                  onClick={() => handleNav(item.target)}
+                  className={`relative cursor-pointer py-1 font-display text-[13.5px] whitespace-nowrap transition-colors ${
+                    active
+                      ? isLight
+                        ? 'font-medium text-[#0a1128]'
+                        : 'font-medium text-white'
+                      : isLight
+                      ? 'text-[#5e646b] hover:text-[#0a1128]'
+                      : 'text-[#a8aeb9] hover:text-white'
+                  }`}
+                >
+                  <ScrambleText text={item.label} />
+                  {active && (
+                    <span
+                      className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] ${
+                        isLight ? 'bg-[#0a1128]' : 'bg-[#d4ff3e]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Right Utilities */}
