@@ -360,3 +360,27 @@ body {
     display: none;
   }
 }
+
+/* Fan-out overlapping hero tech stack bar */
+.nl-hstack {
+  gap: 0;
+  padding-left: 6px;
+}
+
+.nl-hstack .nl-ht {
+  margin-left: -6px;
+}
+
+.nl-hstack:hover .nl-ht {
+  margin-left: 4px;
+}
+
+@media (max-width: 640px) {
+  .nl-hstack {
+    gap: 6px;
+    padding-left: 0;
+  }
+  .nl-hstack .nl-ht {
+    margin-left: 0 !important;
+  }
+}

@@ -17,6 +17,7 @@ import { uiStore } from '../state/uiStore';
 import { scrollToSection } from './SmoothScroll';
 import { TechLogo } from './TechLogos';
 import { HeroSideRails } from './HeroSideRails';
+import { ScrambleText } from './ScrambleText';
 import {
   CatizenPipelineBoard,
   CatizenRecallGraph,
@@ -66,9 +67,30 @@ const PING_LOGS = [
 ];
 
 const PIN_CALLOUTS = [
-  { label: 'AI AGENTS · CATIZEN', slug: 'catizen', rx: 0.72, ry: 0.14, lx: 0.63, ly: 0.37 },
-  { label: 'SYSTEMS · RUST & C++20', slug: 'chimedrop', rx: 0.22, ry: 0.76, lx: 0.35, ly: 0.59 },
-  { label: '2ND SOLO · SYNTAX SIEGE', slug: 'illuminati', rx: 0.74, ry: 0.87, lx: 0.6, ly: 0.67 },
+  {
+    labels: ['AI AGENTS · CATIZEN', 'RECALL@5 · 93.3%', 'SHA-256 · VERIFIED'],
+    slug: 'catizen',
+    rx: 0.72,
+    ry: 0.14,
+    lx: 0.63,
+    ly: 0.37,
+  },
+  {
+    labels: ['SYSTEMS · RUST & C++20', 'CHIMEDROP · 299 LOC', '0 EXTERNAL CRATES'],
+    slug: 'chimedrop',
+    rx: 0.22,
+    ry: 0.76,
+    lx: 0.35,
+    ly: 0.59,
+  },
+  {
+    labels: ['2ND SOLO · SYNTAX SIEGE', 'BIFROST · 118ms p95', '12/12 ARS CHAOS'],
+    slug: 'illuminati',
+    rx: 0.74,
+    ry: 0.87,
+    lx: 0.6,
+    ly: 0.67,
+  },
 ];
 
 const CATEGORIES = ['All', 'AI & Reliability', 'Low-Level Cores', 'Econometrics & Data'] as const;
@@ -79,7 +101,14 @@ export function HeroSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const deckFrameRef = useRef<HTMLDivElement>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [pinCycle, setPinCycle] = useState(0);
   const [deckSlug, setDeckSlug] = useState<string>('catizen');
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setPinCycle((c) => c + 1), 4600);
+    return () => window.clearInterval(id);
+  }, []);
   const [deckFilter, setDeckFilter] = useState<string>('');
   const [deckCategory, setDeckCategory] = useState<(typeof CATEGORIES)[number]>('All');
 
@@ -615,7 +644,7 @@ export function HeroSection() {
               ))}
             </div>
 
-            {/* Core Tech Stack Logos Row */}
+            {/* Core Tech Stack Logos Row (agentrail overlapping fan-out hover lift) */}
             <div className="mt-6 border-t border-white/[0.08] pt-5">
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-tech text-[10.5px] font-semibold tracking-[0.14em] text-[#7f899c] uppercase">
@@ -629,21 +658,26 @@ export function HeroSection() {
                   View all 30+ logos →
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {HERO_TECH_LOGOS.map((item) => (
+              <div className="nl-hstack flex flex-wrap items-center">
+                {HERO_TECH_LOGOS.map((item, idx) => (
                   <button
                     key={item.name}
                     type="button"
                     onClick={() => scrollToSection('stack')}
                     title={item.name}
-                    className="group flex cursor-pointer items-center gap-2 border border-[#2a2d36] bg-[#14151a] px-2.5 py-1.5 transition-colors hover:border-[#9fb0cf] hover:bg-[#1c202a]"
+                    aria-label={item.name}
+                    style={{ zIndex: 10 + (HERO_TECH_LOGOS.length - idx) }}
+                    className="nl-ht group relative flex h-10 w-10 cursor-pointer items-center justify-center border border-[#2f3441] bg-[#14151a] shadow-[0_0_0_3px_#171717] transition-all duration-300 hover:z-30 hover:-translate-y-1.5 hover:border-[#d4ff3e] hover:bg-[#1c2230]"
                   >
-                    <TechLogo id={item.logoId} className="h-4 w-4 shrink-0" />
-                    <span className="font-mono-tech text-[11px] text-[#d5dbe6] group-hover:text-white">
+                    <TechLogo id={item.logoId} className="h-5 w-5 shrink-0" />
+                    <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 translate-y-1 bg-white px-2 py-0.5 font-mono-tech text-[10px] font-semibold whitespace-nowrap text-[#0a1128] opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                       {item.name}
                     </span>
                   </button>
                 ))}
+                <span className="ml-3 font-mono-tech text-[11px] text-[#7c8596]">
+                  +23 more tools
+                </span>
               </div>
             </div>
           </div>
@@ -658,22 +692,25 @@ export function HeroSection() {
             <span className="pointer-events-none absolute right-2 bottom-1 font-mono-tech text-[9.5px] tracking-[0.06em] text-[#6d7686]">
               click constellation to ping
             </span>
-            {PIN_CALLOUTS.map((pin) => (
-              <button
-                key={pin.slug}
-                type="button"
-                onClick={() => uiStore.openProject(pin.slug)}
-                style={{
-                  left: `${pin.rx * 100}%`,
-                  top: `${pin.ry * 100}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                className="absolute hidden cursor-pointer items-center gap-1.5 border border-[#323846] bg-[#101114]/94 px-2.5 py-1.5 font-mono-tech text-[10px] whitespace-nowrap text-[#e6edf8] shadow-xl backdrop-blur-sm transition-colors hover:border-[#d4ff3e] hover:text-white sm:flex"
-              >
-                <span className="h-1.5 w-1.5 bg-[#9fb0cf]" />
-                {pin.label}
-              </button>
-            ))}
+            {PIN_CALLOUTS.map((pin, idx) => {
+              const activeText = pin.labels[(pinCycle + idx) % pin.labels.length];
+              return (
+                <button
+                  key={pin.slug}
+                  type="button"
+                  onClick={() => uiStore.openProject(pin.slug)}
+                  style={{
+                    left: `${pin.rx * 100}%`,
+                    top: `${pin.ry * 100}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  className="absolute hidden cursor-pointer items-center gap-1.5 border border-[#323846] bg-[#101114]/94 px-2.5 py-1.5 font-mono-tech text-[10px] whitespace-nowrap text-[#e6edf8] shadow-xl backdrop-blur-sm transition-colors hover:border-[#d4ff3e] hover:text-white sm:flex"
+                >
+                  <span className="animate-subtle-pulse h-1.5 w-1.5 bg-[#9fb0cf]" />
+                  <ScrambleText text={activeText} />
+                </button>
+              );
+            })}
           </div>
         </div>
 
