@@ -22,6 +22,12 @@ export function StackWaveSection() {
   const waveSeqRef = useRef(0);
 
   const activeGroup = STACK_TABS.find((t) => t.id === activeId) ?? STACK_TABS[0];
+  const allActiveItems = activeGroup.rows.flatMap((r) => r.items);
+  const matchedCount =
+    lens === 'all'
+      ? allActiveItems.length
+      : allActiveItems.filter((item) => item.roleTags.includes(lens)).length;
+  const activeLensLabel = ROLE_LENSES.find((r) => r.id === lens)?.label ?? 'All Stack';
 
   const triggerPixelWave = (dir: 1 | -1) => {
     const section = sectionRef.current;
@@ -143,7 +149,7 @@ export function StackWaveSection() {
           </div>
 
           {/* Segmented Category Tab Switcher */}
-          <div className="inline-flex flex-wrap gap-1 border border-[#2c303a] bg-[#111215] p-1">
+          <div className="grid w-full grid-cols-2 gap-1 border border-[#2c303a] bg-[#111215] p-1 sm:inline-flex sm:w-auto sm:flex-wrap">
             {STACK_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -151,7 +157,7 @@ export function StackWaveSection() {
                 role="tab"
                 aria-selected={activeId === tab.id}
                 onClick={() => handleTab(tab.id)}
-                className={`cursor-pointer px-3.5 py-2 font-tech text-[11px] font-medium tracking-[0.07em] uppercase transition-colors ${
+                className={`cursor-pointer px-3 py-2 text-center font-tech text-[10.5px] font-medium tracking-[0.06em] uppercase transition-colors sm:px-3.5 sm:text-[11px] ${
                   activeId === tab.id
                     ? 'bg-white text-[#0a1128]'
                     : 'text-[#9aa1ac] hover:text-white'
@@ -165,9 +171,23 @@ export function StackWaveSection() {
 
         {/* Interactive Role-Lens Spotlight Bar */}
         <div className="mt-7 flex flex-col gap-3 border-y border-[#262626] py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 font-mono-tech text-[11px] text-[#9fb0cf]">
+          <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[11px] text-[#9fb0cf]">
             <Sparkles className="h-3.5 w-3.5 text-[#d4ff3e]" />
-            <span>ROLE LENS — spotlight stack by focus:</span>
+            <span>ROLE LENS:</span>
+            {lens !== 'all' && (
+              <span className="border border-[#d4ff3e]/45 bg-[#d4ff3e]/10 px-2 py-0.5 text-[10px] text-[#d4ff3e]">
+                {matchedCount} / {allActiveItems.length} matching {activeLensLabel}
+              </span>
+            )}
+            {lens !== 'all' && (
+              <button
+                type="button"
+                onClick={() => handleLens('all')}
+                className="cursor-pointer text-[10.5px] text-[#9aa1ac] underline underline-offset-4 hover:text-white"
+              >
+                Reset
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {ROLE_LENSES.map((rl) => (
