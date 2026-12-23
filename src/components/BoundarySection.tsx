@@ -28,16 +28,83 @@ const STAGES = [
   { id: 2, label: '03 Verified Telemetry' },
 ];
 
+const NAV_OFFSET = 64;
+const DESKTOP_BP = 1024;
+
 export function BoundarySection() {
+  const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stageIdx, setStageIdx] = useState(0);
   const [pulsed, setPulsed] = useState(false);
   const stageRef = useRef(0);
+  const manualLockUntilRef = useRef(0);
   const shockRef = useRef({ active: false, start: 0, x: 0, y: 0 });
 
   useEffect(() => {
     stageRef.current = stageIdx;
   }, [stageIdx]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+
+    const updateFromScroll = () => {
+      raf = 0;
+      if (window.innerWidth < DESKTOP_BP || prefersReduced) return;
+      if (performance.now() < manualLockUntilRef.current) return;
+
+      const rect = track.getBoundingClientRect();
+      const stickyH = Math.max(1, window.innerHeight - NAV_OFFSET);
+      const travel = Math.max(1, track.offsetHeight - stickyH);
+      const p = Math.max(0, Math.min(1, (NAV_OFFSET - rect.top) / travel));
+      const nextIdx = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
+
+      if (nextIdx !== stageRef.current) {
+        stageRef.current = nextIdx;
+        setStageIdx(nextIdx);
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateFromScroll);
+    };
+
+    updateFromScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.__lenis?.on('scroll', onScroll);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.__lenis?.off('scroll', onScroll);
+    };
+  }, []);
+
+  const handleStage = (nextId: number) => {
+    stageRef.current = nextId;
+    setStageIdx(nextId);
+
+    const track = trackRef.current;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (track && window.innerWidth >= DESKTOP_BP && !prefersReduced) {
+      manualLockUntilRef.current = performance.now() + 850;
+      const rect = track.getBoundingClientRect();
+      const stickyH = Math.max(1, window.innerHeight - NAV_OFFSET);
+      const travel = Math.max(1, track.offsetHeight - stickyH);
+      const targetP = (nextId + 0.35) / STAGES.length;
+      const targetScrollY = window.scrollY + rect.top - NAV_OFFSET + targetP * travel;
+      if (window.__lenis) {
+        window.__lenis.scrollTo(targetScrollY, { duration: 0.75 });
+      } else {
+        window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
+      }
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -349,52 +416,56 @@ export function BoundarySection() {
     <section
       id="boundaries"
       data-polarity="light"
-      className="bg-grid-light relative scroll-mt-20 border-b border-[#e7ebf0] bg-white py-20 text-[#0a1128] lg:py-28"
+      className="bg-grid-light relative scroll-mt-20 border-b border-[#e7ebf0] bg-white py-20 text-[#0a1128] lg:py-0 lg:pb-24"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-[680px]">
-            <p className="mb-3 font-tech text-[11px] font-semibold tracking-[0.14em] text-[#33476f] uppercase">
-              ■ 03 / Architectural Boundaries
-            </p>
-            <WordFillText
-              text="Software fails quietly at the boundaries."
-              className="font-display text-[clamp(32px,4.2vw,54px)] font-medium leading-[1.06] tracking-[-0.03em]"
-            />
-          </div>
+        <div ref={trackRef} className="lg:min-h-[260vh]">
+          <div className="lg:sticky lg:top-16 lg:flex lg:min-h-[calc(100vh-64px)] lg:flex-col lg:justify-center lg:py-6">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-[680px]">
+                <p className="mb-3 font-tech text-[11px] font-semibold tracking-[0.14em] text-[#33476f] uppercase">
+                  ■ 03 / Architectural Boundaries
+                </p>
+                <WordFillText
+                  text="Software fails quietly at the boundaries."
+                  className="font-display text-[clamp(32px,4.2vw,54px)] font-medium leading-[1.06] tracking-[-0.03em]"
+                />
+              </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {STAGES.map((st) => (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => setStageIdx(st.id)}
-                className={`cursor-pointer border px-3 py-1.5 font-tech text-[11px] tracking-[0.06em] uppercase transition-colors ${
-                  stageIdx === st.id
-                    ? 'border-[#0a1128] bg-[#0a1128] text-white'
-                    : 'border-[#d7dde6] bg-white text-[#5e646b] hover:border-[#0a1128] hover:text-[#0a1128]'
+              <div className="flex shrink-0 flex-wrap gap-1.5 sm:flex-nowrap">
+                {STAGES.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => handleStage(st.id)}
+                    className={`cursor-pointer whitespace-nowrap border px-3 py-1.5 font-tech text-[11px] tracking-[0.06em] uppercase transition-colors ${
+                      stageIdx === st.id
+                        ? 'border-[#0a1128] bg-[#0a1128] text-white'
+                        : 'border-[#d7dde6] bg-white text-[#5e646b] hover:border-[#0a1128] hover:text-[#0a1128]'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Isometric Dot-Voxel Interactive Canvas */}
+            <div className="relative mt-10 h-[360px] w-full overflow-hidden border border-[#e7ebf0] bg-[#fafbfc] sm:h-[440px] lg:mt-6 lg:h-[min(490px,calc(100vh-285px))]">
+              <canvas
+                ref={canvasRef}
+                className="block h-full w-full cursor-pointer"
+                aria-label="Interactive isometric dot-voxel failure boundary visualization"
+              />
+              <span
+                className={`pointer-events-none absolute right-3 bottom-3 border border-[#e7ebf0] bg-white/90 px-2 py-1 font-mono-tech text-[10px] text-[#5e646b] transition-opacity duration-500 ${
+                  pulsed ? 'opacity-35' : 'opacity-100'
                 }`}
               >
-                {st.label}
-              </button>
-            ))}
+                Click anywhere to trigger voxel pulse
+              </span>
+            </div>
           </div>
-        </div>
-
-        {/* Isometric Dot-Voxel Interactive Canvas */}
-        <div className="relative mt-10 h-[360px] w-full overflow-hidden border border-[#e7ebf0] bg-[#fafbfc] sm:h-[440px] lg:h-[500px]">
-          <canvas
-            ref={canvasRef}
-            className="block h-full w-full cursor-pointer"
-            aria-label="Interactive isometric dot-voxel failure boundary visualization"
-          />
-          <span
-            className={`pointer-events-none absolute right-3 bottom-3 border border-[#e7ebf0] bg-white/90 px-2 py-1 font-mono-tech text-[10px] text-[#5e646b] transition-opacity duration-500 ${
-              pulsed ? 'opacity-35' : 'opacity-100'
-            }`}
-          >
-            Click anywhere to trigger voxel pulse
-          </span>
         </div>
 
         {/* Orthogonal Circuit Hook-Line Divider SVG */}
