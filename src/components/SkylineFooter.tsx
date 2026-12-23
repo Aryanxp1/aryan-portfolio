@@ -90,17 +90,18 @@ export function SkylineFooter() {
         for (let x = x0; x < x0 + bw; x++) put(x, ground - bh, ground, lvl);
       };
 
-      // Far skyline
+      // Far skyline (clamp height ratio on tall narrow mobile screens)
+      const hScale = w < 640 ? 0.58 : 1;
       for (let x = 0; x < cols; ) {
         const bw = 3 + Math.floor(rand() * 5);
-        const bh = 12 + Math.floor(rand() * 20);
+        const bh = Math.round((12 + Math.floor(rand() * 20)) * hScale);
         block(x, bw, bh, 1);
         x += bw + Math.floor(rand() * 2);
       }
       // Mid skyline
       for (let x = 0; x < cols; ) {
         const bw = 4 + Math.floor(rand() * 5);
-        const bh = 6 + Math.floor(rand() * 13);
+        const bh = Math.round((6 + Math.floor(rand() * 13)) * hScale);
         block(x, bw, bh, 2);
         x += bw + 1 + Math.floor(rand() * 3);
       }

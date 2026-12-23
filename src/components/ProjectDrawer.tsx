@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, Github, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, Github, X } from 'lucide-react';
 import { ALL_PROJECTS } from '../data/portfolio';
 import { uiStore } from '../state/uiStore';
 import {
@@ -40,8 +40,12 @@ export function ProjectDrawer() {
     };
   }, [snap.activeProjectSlug]);
 
-  const project = ALL_PROJECTS.find((p) => p.slug === snap.activeProjectSlug);
+  const currentIndex = ALL_PROJECTS.findIndex((p) => p.slug === snap.activeProjectSlug);
+  const project = currentIndex >= 0 ? ALL_PROJECTS[currentIndex] : undefined;
   if (!project) return null;
+
+  const prevProject = ALL_PROJECTS[(currentIndex - 1 + ALL_PROJECTS.length) % ALL_PROJECTS.length];
+  const nextProject = ALL_PROJECTS[(currentIndex + 1) % ALL_PROJECTS.length];
 
   const copyCli = () => {
     const text = project.cliCommand ?? `git clone ${project.githubUrl}.git`;
@@ -194,6 +198,35 @@ export function ProjectDrawer() {
                 {tag}
               </span>
             ))}
+          </div>
+
+          {/* Prev / Next Project Switcher */}
+          <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#232630] pt-5">
+            <button
+              type="button"
+              onClick={() => uiStore.openProject(prevProject.slug)}
+              className="group flex cursor-pointer items-center gap-2 border border-[#2a2e38] bg-[#16171d] px-3.5 py-2.5 text-left transition-colors hover:border-[#9fb0cf]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#9fb0cf] group-hover:text-white" />
+              <div>
+                <p className="font-mono-tech text-[9.5px] text-[#7a8291] uppercase">Previous</p>
+                <p className="font-display text-[13px] font-medium text-white">{prevProject.name}</p>
+              </div>
+            </button>
+            <span className="hidden font-mono-tech text-[10.5px] text-[#6d7686] sm:inline">
+              {currentIndex + 1} / {ALL_PROJECTS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => uiStore.openProject(nextProject.slug)}
+              className="group flex cursor-pointer items-center gap-2 border border-[#2a2e38] bg-[#16171d] px-3.5 py-2.5 text-right transition-colors hover:border-[#9fb0cf]"
+            >
+              <div>
+                <p className="font-mono-tech text-[9.5px] text-[#7a8291] uppercase">Next</p>
+                <p className="font-display text-[13px] font-medium text-white">{nextProject.name}</p>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 text-[#9fb0cf] group-hover:text-white" />
+            </button>
           </div>
         </div>
       </div>
