@@ -2,6 +2,8 @@
 
 Personal portfolio of **Aryan Vishwakarma (`Aryanxp1`)** — B.Tech CSE at **MMMUT Gorakhpur**, building fail-closed AI orchestrators, econometric CPI-24 pipelines, and zero-dependency Rust & C++20 systems.
 
+**Live Site (GitHub Pages):** [https://aryanxp1.github.io/aryan-portfolio/](https://aryanxp1.github.io/aryan-portfolio/)
+
 ## Tech Stack
 - **React 19** + **TypeScript** + **Vite 6**
 - **Tailwind CSS v4**
