@@ -129,11 +129,17 @@ export function PixelCtaAndFaq() {
                         <PixelToggleIcon open={isOpen} />
                       </span>
                     </button>
-                    {isOpen && (
-                      <p className="max-w-[680px] pb-6 text-[15px] leading-[1.65] text-[#5e646b]">
-                        {item.answer}
-                      </p>
-                    )}
+                    <div
+                      className={`grid transition-all duration-300 ease-out ${
+                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="max-w-[680px] pb-6 text-[15px] leading-[1.65] text-[#5e646b]">
+                          {item.answer}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

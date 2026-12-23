@@ -101,7 +101,7 @@ export function ScaleOdometerSection() {
           {MILESTONES.map((m) => (
             <div
               key={m.title}
-              className="flex flex-col justify-between border border-[#e3e7ee] bg-white p-5 transition-colors hover:border-[#0a1128]"
+              className="flex flex-col justify-between border border-[#e3e7ee] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0a1128] hover:shadow-[0_12px_28px_rgba(10,17,40,0.06)]"
             >
               <div>
                 <p className="font-mono-tech text-[10px] tracking-[0.12em] text-[#33476f] uppercase">

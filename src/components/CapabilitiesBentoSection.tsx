@@ -314,7 +314,7 @@ export function CapabilitiesBentoSection() {
               key={card.title}
               type="button"
               onClick={() => uiStore.openProject(card.projectSlug)}
-              className="group flex cursor-pointer flex-col overflow-hidden border border-[#e3e7ee] bg-[#fafbfc] text-left transition-colors hover:border-[#0a1128]"
+              className="group flex cursor-pointer flex-col overflow-hidden border border-[#e3e7ee] bg-[#fafbfc] text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0a1128] hover:shadow-[0_14px_30px_rgba(10,17,40,0.06)]"
             >
               <div className="relative h-[170px] w-full border-b border-[#e7ebf0] bg-white">
                 <DotMatrixCanvas kind={card.kind} seedOffset={i} />
@@ -352,7 +352,7 @@ export function CapabilitiesBentoSection() {
               key={card.title}
               type="button"
               onClick={() => uiStore.openProject(card.projectSlug)}
-              className="group flex cursor-pointer flex-col overflow-hidden border border-[#e3e7ee] bg-[#fafbfc] text-left transition-colors hover:border-[#0a1128]"
+              className="group flex cursor-pointer flex-col overflow-hidden border border-[#e3e7ee] bg-[#fafbfc] text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0a1128] hover:shadow-[0_14px_30px_rgba(10,17,40,0.06)]"
             >
               <div className="relative h-[180px] w-full border-b border-[#e7ebf0] bg-white">
                 <DotMatrixCanvas kind={card.kind} seedOffset={i + 3} />
