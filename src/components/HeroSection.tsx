@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -541,6 +543,36 @@ export function HeroSection() {
     };
   }, []);
 
+  // Scroll-driven 3D perspective deck reveal (agentrail nl-dash inspired)
+  useEffect(() => {
+    const el = deckFrameRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const tween = gsap.fromTo(
+      el,
+      { rotateX: 11, scale: 0.955, y: 34, transformPerspective: 1200 },
+      {
+        rotateX: 0,
+        scale: 1,
+        y: 0,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          end: 'top 42%',
+          scrub: 0.45,
+        },
+      }
+    );
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
+
   return (
     <section
       id="top"
@@ -743,9 +775,20 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="overflow-hidden border border-[#262626] bg-[#111215] shadow-[0_32px_80px_rgba(0,0,0,0.45)]">
-            {/* Window Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#23252c] bg-[#16171b] px-4 py-2.5">
+          <div
+            ref={deckFrameRef}
+            className="relative overflow-visible"
+            style={{ transformOrigin: '50% 100%', willChange: 'transform' }}
+          >
+            {/* Architectural frame corner markers */}
+            <span className="pointer-events-none absolute -top-1 -left-1 z-10 h-3.5 w-3.5 border-t border-l border-[#9fb0cf]/65" aria-hidden="true" />
+            <span className="pointer-events-none absolute -top-1 -right-1 z-10 h-3.5 w-3.5 border-t border-r border-[#9fb0cf]/65" aria-hidden="true" />
+            <span className="pointer-events-none absolute -bottom-1 -left-1 z-10 h-3.5 w-3.5 border-b border-l border-[#9fb0cf]/65" aria-hidden="true" />
+            <span className="pointer-events-none absolute -right-1 -bottom-1 z-10 h-3.5 w-3.5 border-r border-b border-[#9fb0cf]/65" aria-hidden="true" />
+
+            <div className="overflow-hidden border border-[#262626] bg-[#111215] shadow-[0_32px_80px_rgba(0,0,0,0.45)]">
+              {/* Window Top Bar with subtle light sweep */}
+              <div className="nl-deck-shimmer flex flex-wrap items-center justify-between gap-2 border-b border-[#23252c] bg-[#16171b] px-4 py-2.5">
               <div className="flex items-center gap-2 font-mono-tech text-[11px] text-[#8d96a5]">
                 <span className="h-2 w-2 bg-[#d4ff3e]" />
                 <span className="text-white/90">ARYAN.DECK</span>
@@ -942,6 +985,7 @@ export function HeroSection() {
                   </div>
                 )}
               </div>
+            </div>
             </div>
           </div>
         </div>
