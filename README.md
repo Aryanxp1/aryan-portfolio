@@ -38,4 +38,5 @@ Ready for zero-config static deployment on:
 
 ## Contact
 - GitHub: [github.com/Aryanxp1](https://github.com/Aryanxp1)
+- X: [x.com/Aryanxp1](https://x.com/Aryanxp1)
 - Email: `vishwakarmaaryan606@gmail.com`
