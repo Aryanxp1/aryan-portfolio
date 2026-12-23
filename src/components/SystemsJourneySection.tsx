@@ -117,6 +117,7 @@ export function SystemsJourneySection() {
     let raf = 0;
     let pointer = { x: -999, y: -999, active: false };
     let smoothStage = 0;
+    let reticlePos = { x: 0, y: 0, init: false };
 
     // Seeded deterministic PRNG
     let seed = 42;
@@ -374,9 +375,17 @@ export function SystemsJourneySection() {
         });
         ctx.textAlign = 'left';
 
-        // Tactical Reticle + Floating HUD Card on active/hovered cluster
+        // Tactical Reticle + Floating HUD Card with smooth lerped transitions
         const activeCl = CLUSTERS[hoveredCluster];
-        const { kx: rx, ky: ry } = posOf(activeCl, hoveredCluster);
+        const { kx: tx, ky: ty } = posOf(activeCl, hoveredCluster);
+        if (!reticlePos.init) {
+          reticlePos = { x: tx, y: ty, init: true };
+        } else {
+          reticlePos.x += (tx - reticlePos.x) * (reduce ? 1 : 0.16);
+          reticlePos.y += (ty - reticlePos.y) * (reduce ? 1 : 0.16);
+        }
+        const rx = reticlePos.x;
+        const ry = reticlePos.y;
         if (w2 > 0.35 && width > 560) {
           ctx.strokeStyle = `rgba(212,255,62,${(w2 * 0.85).toFixed(3)})`;
           ctx.lineWidth = 1.4;
@@ -451,10 +460,10 @@ export function SystemsJourneySection() {
           ctx.fillStyle = `rgba(230,237,248,${w3.toFixed(3)})`;
           ctx.fillRect(nx - 5, y0 - 5, 10, 10);
           ctx.textAlign = 'center';
-          ctx.font = '600 12px Chakra Petch, sans-serif';
+          ctx.font = `600 ${width < 520 ? 10 : 12}px Chakra Petch, sans-serif`;
           ctx.fillStyle = `rgba(255,255,255,${w3.toFixed(3)})`;
           ctx.fillText(n.lbl, nx, y0 - 24);
-          ctx.font = '400 11px JetBrains Mono, monospace';
+          ctx.font = `400 ${width < 520 ? 9 : 11}px JetBrains Mono, monospace`;
           ctx.fillStyle = `rgba(159,176,207,${(w3 * 0.85).toFixed(3)})`;
           ctx.fillText(n.sub, nx, y0 + 28);
         });
