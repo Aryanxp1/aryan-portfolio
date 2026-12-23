@@ -3,6 +3,7 @@ import { ArrowUpRight, Award, GraduationCap, Mail, MapPin } from 'lucide-react';
 import { COMPETITIVE_PROFILES, EDUCATION_AND_ROLES, PROFILE } from '../data/portfolio';
 import { WordFillText } from './PixelBitmapText';
 import { TechLogo } from './TechLogos';
+import { scrollToSection } from './SmoothScroll';
 
 const HONORS = [
   { year: '2025', title: '2nd Place Overall — Syntax Siege ’25', meta: 'Solo (“Aizen-x”) vs 3-member teams · CDC MMMUT' },
@@ -96,6 +97,13 @@ export function AboutExperienceSection() {
               >
                 <Mail className="h-3.5 w-3.5" /> Reach out directly
               </a>
+              <button
+                type="button"
+                onClick={() => scrollToSection('stack')}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[#cfd6e2] bg-white px-4 py-2.5 font-tech text-[11px] font-medium tracking-[0.1em] text-[#0a1128] uppercase transition-colors hover:border-[#0a1128]"
+              >
+                Inspect Tech Stack <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
 
@@ -106,8 +114,10 @@ export function AboutExperienceSection() {
               {EDUCATION_AND_ROLES.map((item) => (
                 <div
                   key={item.title}
-                  className="flex flex-col justify-between border border-[#e3e7ee] bg-white p-5 transition-colors hover:border-[#0a1128]"
+                  className="group relative flex flex-col justify-between border border-[#e3e7ee] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0a1128] hover:shadow-[0_14px_30px_rgba(10,17,40,0.06)]"
                 >
+                  <span className="pointer-events-none absolute top-0 left-0 h-2 w-2 border-t border-l border-[#33476f]/45 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                  <span className="pointer-events-none absolute right-0 bottom-0 h-2 w-2 border-r border-b border-[#33476f]/45 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-tech text-[10px] font-semibold tracking-[0.1em] text-[#33476f] uppercase">
