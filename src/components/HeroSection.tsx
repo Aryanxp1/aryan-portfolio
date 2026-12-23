@@ -577,7 +577,7 @@ export function HeroSection() {
     <section
       id="top"
       data-polarity="dark"
-      className="relative overflow-x-clip bg-[#171717] pt-[100px] text-white"
+      className="relative overflow-x-clip bg-[#171717] pt-16 text-white"
     >
       {/* Subtle architectural grid background */}
       <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-55" />
@@ -750,7 +750,7 @@ export function HeroSection() {
 
       {/* Lower Hero — Interactive Projects Command Deck */}
       <div className="relative z-20 mx-auto max-w-[1440px] px-5 pt-12 pb-16 sm:px-8 lg:px-16 xl:px-20 lg:pt-16 lg:pb-20">
-        <div id="projects" className="scroll-mt-28">
+        <div id="projects" className="scroll-mt-20">
           <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="font-tech text-[11px] font-semibold tracking-[0.14em] text-[#9fb0cf] uppercase">

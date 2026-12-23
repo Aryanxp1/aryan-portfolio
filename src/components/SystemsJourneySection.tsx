@@ -635,7 +635,7 @@ export function SystemsJourneySection() {
         />
 
         {/* Top-center chapter editorial header */}
-        <div className="pointer-events-none relative z-10 mx-auto mt-28 max-w-[740px] px-5 text-center sm:mt-32">
+        <div className="pointer-events-none relative z-10 mx-auto mt-20 max-w-[740px] px-5 text-center sm:mt-24">
           <p className="font-tech text-[11px] font-semibold tracking-[0.16em] text-[#9fb0cf] uppercase">
             {current.eyebrow}
           </p>

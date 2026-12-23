@@ -20,7 +20,7 @@ export function AboutExperienceSection() {
     <section
       id="about"
       data-polarity="light"
-      className="bg-grid-light scroll-mt-28 border-b border-[#e7ebf0] bg-white py-20 text-[#0a1128] lg:py-28"
+      className="bg-grid-light scroll-mt-20 border-b border-[#e7ebf0] bg-white py-20 text-[#0a1128] lg:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
         <div className="mb-12 max-w-[740px]">

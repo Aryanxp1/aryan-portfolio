@@ -97,7 +97,7 @@ export function PixelCtaAndFaq() {
       <section
         id="faq"
         data-polarity="light"
-        className="scroll-mt-28 bg-white py-20 text-[#0a1128] lg:py-28"
+        className="scroll-mt-20 bg-white py-20 text-[#0a1128] lg:py-28"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.78fr_1.22fr]">

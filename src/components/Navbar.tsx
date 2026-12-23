@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Command, Github, Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
+import { Command, Github, Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { uiStore } from '../state/uiStore';
 import { scrollToSection } from './SmoothScroll';
@@ -31,7 +31,7 @@ export function Navbar() {
     let raf = 0;
     const updatePolarity = () => {
       raf = 0;
-      const probeY = 64;
+      const probeY = 66;
       for (const sec of sections) {
         const rect = sec.getBoundingClientRect();
         if (rect.top <= probeY && rect.bottom > probeY) {
@@ -209,34 +209,6 @@ export function Navbar() {
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Announcement Ribbon with Agentrail Neon-Lime NEW pill */}
-      <div
-        className={`border-b transition-colors duration-300 ${
-          isLight
-            ? 'border-[#e7ebf0] bg-[#f7f8fa]/95 text-[#33476f]'
-            : 'border-[#232326] bg-[#141416]/95 text-[#c8cdd8]'
-        }`}
-      >
-        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-center gap-2.5 px-4 text-[12px]">
-          <span className="inline-flex shrink-0 items-center bg-[#d4ff3e] px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-[0.08em] text-[#0a1128]">
-            {PROFILE.announcement.pill}
-          </span>
-          <span className="truncate font-display">
-            {PROFILE.announcement.text}
-          </span>
-          <button
-            type="button"
-            onClick={() => uiStore.openProject(PROFILE.announcement.targetSlug)}
-            className={`hidden shrink-0 cursor-pointer items-center gap-1 font-medium underline underline-offset-4 transition-opacity hover:opacity-80 sm:inline-flex ${
-              isLight ? 'text-[#0a1128]' : 'text-white'
-            }`}
-          >
-            {PROFILE.announcement.cta}
-            <ArrowRight className="h-3 w-3" />
-          </button>
         </div>
       </div>
 
