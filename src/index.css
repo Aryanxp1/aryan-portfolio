@@ -181,3 +181,182 @@ body {
 .animate-subtle-pulse {
   animation: subtlePulse 2.6s ease-in-out infinite;
 }
+
+/* Agentrail-inspired Hero Side Telemetry Rails & Traveling Beams */
+.nl-rail-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(159, 176, 207, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.06) 72%,
+    rgba(159, 176, 207, 0.24) 94%,
+    transparent 100%
+  );
+}
+
+.nl-rail-node {
+  position: absolute;
+  left: -2.5px;
+  width: 6px;
+  height: 6px;
+  background: #9fb0cf;
+  box-shadow: 0 0 10px rgba(159, 176, 207, 0.45);
+}
+
+.nl-gticks {
+  position: absolute;
+  top: 0;
+  bottom: 84px;
+  left: -4px;
+  width: 9px;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(159, 176, 207, 0.28) 0 1px,
+      transparent 1px 120px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.1) 0 1px,
+      transparent 1px 24px
+    );
+  background-repeat: no-repeat;
+  background-position: 0 0, 2px 0;
+  background-size: 9px 100%, 5px 100%;
+  -webkit-mask-image: linear-gradient(#000 0%, #000 22%, transparent 32%, transparent 56%, #000 66%, #000 100%);
+  mask-image: linear-gradient(#000 0%, #000 22%, transparent 32%, transparent 56%, #000 66%, #000 100%);
+}
+
+.nl-hx {
+  position: absolute;
+  left: -12px;
+  width: 25px;
+  height: 25px;
+  margin-top: -12px;
+  background: linear-gradient(#9fb0cf, #9fb0cf) center / 5px 5px no-repeat;
+  filter: drop-shadow(0 0 8px rgba(159, 176, 207, 0.65));
+}
+
+.nl-hx::before,
+.nl-hx::after {
+  content: '';
+  position: absolute;
+}
+
+.nl-hx::before {
+  top: 12px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(159, 176, 207, 0.8) 35%,
+    transparent 44%,
+    transparent 56%,
+    rgba(159, 176, 207, 0.8) 65%,
+    transparent
+  );
+}
+
+.nl-hx::after {
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(159, 176, 207, 0.8) 35%,
+    transparent 44%,
+    transparent 56%,
+    rgba(159, 176, 207, 0.8) 65%,
+    transparent
+  );
+}
+
+@keyframes nlVpkt {
+  0% { top: 0; opacity: 0; }
+  8% { opacity: 1; }
+  48% { opacity: 1; }
+  56%, 100% { top: 530px; opacity: 0; }
+}
+
+@keyframes nlHpkt {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  44% { opacity: 1; }
+  54%, 100% { left: 48%; opacity: 0; }
+}
+
+.nl-vpkt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 64px;
+  background: linear-gradient(to bottom, transparent, rgba(159, 176, 207, 0.88));
+  animation: nlVpkt 7.5s cubic-bezier(0.65, 0, 0.35, 1) 1.2s infinite;
+}
+
+.nl-vpkt::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: -1px;
+  width: 3px;
+  height: 3px;
+  background: #d4ff3e;
+}
+
+.nl-hpkt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(159, 176, 207, 0.85));
+  animation: nlHpkt 6.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.nl-hpkt::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -2px;
+  width: 3px;
+  height: 3px;
+  background: #9fb0cf;
+}
+
+@keyframes nlabsh {
+  0% { transform: translateX(-100%); }
+  30%, 100% { transform: translateX(100%); }
+}
+
+.nl-deck-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.nl-deck-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: nlabsh 6.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-vpkt,
+  .nl-hpkt,
+  .nl-deck-shimmer::after {
+    display: none;
+  }
+}

@@ -16,6 +16,7 @@ import { FLAGSHIP_PROJECTS, HERO_TECH_LOGOS, PROFILE } from '../data/portfolio';
 import { uiStore } from '../state/uiStore';
 import { scrollToSection } from './SmoothScroll';
 import { TechLogo } from './TechLogos';
+import { HeroSideRails } from './HeroSideRails';
 import {
   CatizenPipelineBoard,
   CatizenRecallGraph,
@@ -285,8 +286,6 @@ export function HeroSection() {
     };
   }, []);
 
-  const rulerTicks = [120, 240, 360, 480, 600];
-
   return (
     <section
       id="top"
@@ -296,28 +295,11 @@ export function HeroSection() {
       {/* Subtle architectural grid background */}
       <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-55" />
 
-      {/* Clean Left Margin Pixel Ruler (xl+ only, no crossing scanline) */}
-      <div
-        className="pointer-events-none absolute top-[100px] left-0 z-10 hidden h-[680px] w-12 flex-col border-r border-white/[0.06] xl:flex"
-        aria-hidden="true"
-      >
-        <div className="px-2 pt-3 font-mono-tech text-[9px] tracking-[0.06em] text-[#6d7686]">
-          000
-        </div>
-        {rulerTicks.map((tick) => (
-          <div
-            key={tick}
-            className="absolute left-0 flex w-full items-center gap-1 pl-2"
-            style={{ top: `${tick}px` }}
-          >
-            <span className="font-mono-tech text-[8.5px] text-white/22">{tick}</span>
-            <span className="ml-auto h-px w-2 bg-white/16" />
-          </div>
-        ))}
-      </div>
+      {/* Agentrail-inspired Telemetry Side Rails, Dual Tick Ruler, Crosshair & Packet Beams */}
+      <HeroSideRails />
 
       {/* Hero Split Stage */}
-      <div className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 xl:pl-20 lg:pt-14 lg:pb-16">
+      <div className="relative z-20 mx-auto max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 lg:px-16 xl:px-20 lg:pt-14 lg:pb-16">
         <div className="mb-5 flex flex-wrap items-center gap-2 font-mono-tech text-[11px] tracking-[0.12em] text-[#9fb0cf] uppercase">
           <span className="h-1.5 w-1.5 bg-[#d4ff3e]" />
           <span>Open for 2027 SWE &amp; AI Systems Roles · {PROFILE.institution}</span>
