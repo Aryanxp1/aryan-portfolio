@@ -22,10 +22,48 @@ interface VoxelScene {
   maxPoints: number;
 }
 
-const STAGES = [
-  { id: 0, label: '01 Failure Surfaces' },
-  { id: 1, label: '02 Fail-Closed Guardrails' },
-  { id: 2, label: '03 Verified Telemetry' },
+interface BoundaryStage {
+  id: number;
+  label: string;
+  heading: string;
+  copy: string;
+  metrics: Array<{ val: string; label: string }>;
+}
+
+const STAGES: BoundaryStage[] = [
+  {
+    id: 0,
+    label: '01 Failure Surfaces',
+    heading: 'Built for faults, not quiet demos.',
+    copy: 'B.Tech CSE engineer at MMMUT stress-testing distributed backends, LLM pipelines, and airfare indices against 503 outages, unredacted leaks, and volatile surge noise.',
+    metrics: [
+      { val: '38+', label: 'Open Repositories' },
+      { val: '503', label: 'Chaos Faults Tested' },
+      { val: '-41%', label: 'Surge Distortion Cut' },
+    ],
+  },
+  {
+    id: 1,
+    label: '02 Fail-Closed Guardrails',
+    heading: 'Zero-crate cores. Fail-closed gates.',
+    copy: 'Combining Rust, C++20, and Python stdlib with WAL+fsync durability, AES-256 SQLCipher encryption, and Bifrost failover so broken upstreams degrade safely.',
+    metrics: [
+      { val: '299', label: 'LOC Rust Audio Codec' },
+      { val: '118MS', label: 'Bifrost p95 Failover' },
+      { val: '0', label: 'Runtime Black Boxes' },
+    ],
+  },
+  {
+    id: 2,
+    label: '03 Verified Telemetry',
+    heading: 'Shipped solo. Audited end to end.',
+    copy: "2nd Place Solo at Syntax Siege '25 vs 3-member teams, 5,600+ GitHub contributions, and reproducible AI benchmarks verified by SHA-256 evidence chains.",
+    metrics: [
+      { val: '93.3%', label: 'CATIZEN Recall@5' },
+      { val: '77/77', label: 'EdgeMed AES-256 Tests' },
+      { val: '12/12', label: 'AgentBench ARS Suites' },
+    ],
+  },
 ];
 
 const NAV_OFFSET = 64;
@@ -412,23 +450,25 @@ export function BoundarySection() {
     };
   }, []);
 
+  const activeStage = STAGES[stageIdx] ?? STAGES[0];
+
   return (
     <section
       id="boundaries"
       data-polarity="light"
-      className="bg-grid-light relative scroll-mt-20 border-b border-[#e7ebf0] bg-white py-20 text-[#0a1128] lg:py-0 lg:pb-24"
+      className="bg-grid-light relative scroll-mt-20 border-b border-[#e7ebf0] bg-white py-16 text-[#0a1128] lg:py-0 lg:pb-14"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div ref={trackRef} className="lg:min-h-[260vh]">
-          <div className="lg:sticky lg:top-16 lg:flex lg:min-h-[calc(100vh-64px)] lg:flex-col lg:justify-center lg:py-6">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div ref={trackRef} className="lg:min-h-[270vh]">
+          <div className="lg:sticky lg:top-16 lg:flex lg:min-h-[calc(100vh-64px)] lg:flex-col lg:justify-center lg:py-3 xl:py-5">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-6">
               <div className="max-w-[680px]">
-                <p className="mb-3 font-tech text-[11px] font-semibold tracking-[0.14em] text-[#33476f] uppercase">
+                <p className="mb-2 font-tech text-[11px] font-semibold tracking-[0.14em] text-[#33476f] uppercase">
                   ■ 03 / Architectural Boundaries
                 </p>
                 <WordFillText
                   text="Software fails quietly at the boundaries."
-                  className="font-display text-[clamp(32px,4.2vw,54px)] font-medium leading-[1.06] tracking-[-0.03em]"
+                  className="font-display text-[clamp(26px,3.2vw,44px)] font-medium leading-[1.06] tracking-[-0.03em]"
                 />
               </div>
 
@@ -451,7 +491,7 @@ export function BoundarySection() {
             </div>
 
             {/* Isometric Dot-Voxel Interactive Canvas */}
-            <div className="relative mt-10 h-[360px] w-full overflow-hidden border border-[#e7ebf0] bg-[#fafbfc] sm:h-[440px] lg:mt-6 lg:h-[min(490px,calc(100vh-285px))]">
+            <div className="relative mt-5 h-[340px] w-full overflow-hidden border border-[#e7ebf0] bg-[#fafbfc] sm:h-[410px] lg:mt-4 lg:h-[min(450px,calc(100vh-375px))] xl:mt-5">
               <canvas
                 ref={canvasRef}
                 className="block h-full w-full cursor-pointer"
@@ -465,11 +505,41 @@ export function BoundarySection() {
                 Click anywhere to trigger voxel pulse
               </span>
             </div>
+
+            {/* Per-Stage Swapping Lower-Left Bio Narrative + Lower-Right Pixel Metrics */}
+            <div
+              key={activeStage.id}
+              className="ww-reveal mt-5 grid grid-cols-1 items-end gap-6 lg:mt-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 xl:mt-6"
+            >
+              <div className="max-w-[520px]">
+                <h3 className="font-display text-[clamp(22px,2.2vw,32px)] font-medium leading-[1.14] tracking-[-0.025em] text-[#0a1128]">
+                  {activeStage.heading}
+                </h3>
+                <p className="mt-2 text-[14.5px] leading-[1.58] text-[#5e646b]">
+                  {activeStage.copy}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6">
+                {activeStage.metrics.map((item) => (
+                  <div key={item.label} className="border-l border-[#d7dde6] pl-4">
+                    <PixelBitmapText
+                      value={item.val}
+                      cellSize={4.2}
+                      gap={1.4}
+                      color="#0a1128"
+                      accentColor="#33476f"
+                    />
+                    <p className="mt-2 text-[12px] font-medium text-[#5e646b]">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Orthogonal Circuit Hook-Line Divider SVG */}
-        <div className="my-8 hidden md:block" aria-hidden="true">
+        <div className="mt-8 hidden md:block" aria-hidden="true">
           <svg viewBox="0 0 1200 44" className="h-11 w-full" fill="none">
             <path d="M0 22 H420 V8 H760 V34 H1200" stroke="#c9d5ea" strokeWidth="1.2" />
             <rect x="415" y="17" width="10" height="10" fill="#0a1128" />
@@ -481,30 +551,6 @@ export function BoundarySection() {
               sha256_verify() → fail_closed
             </text>
           </svg>
-        </div>
-
-        {/* Bottom Copy + Monumental Pixel-Bitmap Metrics */}
-        <div className="mt-10 grid grid-cols-1 items-end gap-10 lg:grid-cols-[0.82fr_1.18fr]">
-          <p className="max-w-[460px] text-[16px] leading-[1.65] text-[#5e646b]">
-            Most wrappers hold up in a quiet demo and fracture under a 503 outage, an
-            airfare surge spike, or a corrupted local write. I design systems from the
-            failure boundary inward — small surface area, deterministic gates, and zero
-            unverified claims.
-          </p>
-
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-            {[
-              { val: '38+', label: 'Public Repositories' },
-              { val: '0%', label: 'False Claims (CATIZEN)' },
-              { val: '12/12', label: 'Chaos Suites (ARS)' },
-              { val: '77/77', label: 'EdgeMed AES-256' },
-            ].map((item) => (
-              <div key={item.label} className="border-l border-[#d7dde6] pl-4">
-                <PixelBitmapText value={item.val} cellSize={5} gap={1.5} color="#0a1128" accentColor="#33476f" />
-                <p className="mt-2.5 text-[12.5px] font-medium text-[#5e646b]">{item.label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
